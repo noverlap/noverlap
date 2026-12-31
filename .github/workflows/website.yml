@@ -7,21 +7,43 @@ on:
     paths: ['apps/web/**', 'compose.yaml', '.github/workflows/website.yml']
 permissions:
   contents: read
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
+      # Noverlap uses SHA-256 Git objects. Initialize the repository explicitly
+      # instead of relying on checkout's default object format.
+      - name: Check out event commit (SHA-256)
+        id: checkout
+        shell: bash
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA" ||
+            git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse --show-object-format)" = sha256
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
         working-directory: apps/web
       - run: npm run build && npm test
         working-directory: apps/web
-      - run: docker compose up --build -d
-      - run: curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8080/
-      - if: always()
+      - name: Build and start container
+        id: compose
+        run: docker compose up --build -d
+      - name: Smoke-test container
+        run: |
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --show-error http://127.0.0.1:8080/ > /dev/null
+          for route in how-it-works demo research enterprise security pricing login signup; do
+            curl --fail --silent --show-error "http://127.0.0.1:8080/$route/" > /dev/null
+          done
+      - name: Stop container
+        if: always() && steps.compose.outcome != 'skipped' && steps.checkout.outcome == 'success'
         run: docker compose down
