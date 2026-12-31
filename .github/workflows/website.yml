@@ -37,13 +37,18 @@ jobs:
         working-directory: apps/web
       - name: Build and start container
         id: compose
-        run: docker compose up --build -d
+        run: docker compose up --build -d --wait --wait-timeout 90
       - name: Smoke-test container
         run: |
-          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --show-error http://127.0.0.1:8080/ > /dev/null
+          curl --retry 5 --retry-all-errors --retry-delay 1 --connect-timeout 3 --max-time 10 --fail --silent --show-error http://127.0.0.1:8080/ > /dev/null
           for route in how-it-works demo research enterprise security pricing login signup; do
             curl --fail --silent --show-error "http://127.0.0.1:8080/$route/" > /dev/null
           done
+      - name: Container diagnostics on failure
+        if: failure() && steps.checkout.outcome == 'success' && steps.compose.outcome != 'skipped'
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color
       - name: Stop container
         if: always() && steps.compose.outcome != 'skipped' && steps.checkout.outcome == 'success'
         run: docker compose down
