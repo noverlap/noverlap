@@ -1,0 +1,1 @@
+{"name":"@noverlap/web","version":"0.1.0","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"build":"node src/build.mjs","start":"node src/serve.mjs","test":"node --test tests/*.test.mjs"}}
