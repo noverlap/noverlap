@@ -1,23 +1,121 @@
-export const links = [['How it works','/how-it-works/'],['Security','/security/'],['Research','/research/'],['Enterprise','/enterprise/'],['Pricing','/pricing/']];
-export const mark = `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="40" fill="#17983d"/><path d="M26 18 A40 40 0 0 0 26 82 A40 40 0 0 0 26 18Z" fill="#ec4549"/><path d="M26 18 A40 40 0 0 1 26 82" fill="none" stroke="#fff" stroke-width="4"/></svg>`;
-export const brand = `<span class="wordmark" aria-label="Noverlap">n${mark}verlap</span>`;
-export const button = (label, href, secondary=false) => `<a class="button ${secondary?'secondary':''}" href="${href}">${label}<span aria-hidden="true">${secondary?'↗':'→'}</span></a>`;
-const eyebrow = text => `<p class="eyebrow"><span></span>${text}</p>`;
-const intro = (tag,title,description) => `<section class="page-intro wrap">${eyebrow(tag)}<h1>${title}</h1><p class="lead">${description}</p></section>`;
-const cards = items => `<div class="cards">${items.map(([n,t,d])=>`<article class="card"><span class="index">${n}</span><h3>${t}</h3><p>${d}</p></article>`).join('')}</div>`;
-const section = (tag,title,body) => `<section class="wrap section">${eyebrow(tag)}<h2>${title}</h2>${body}</section>`;
-const cta = `<section class="wrap"><div class="cta"><div>${eyebrow('A better boundary')}<h2>Separate the secrets.<br>Protect both worlds.</h2></div><div class="actions">${button('Explore the demo','/demo/')}${button('View the source','https://github.com/noverlap/noverlap',true)}</div></div></section>`;
-const qr = `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="5" fill="white"/><g fill="#16221c">${[[10,10],[64,10],[10,64]].map(([x,y])=>`<rect x="${x}" y="${y}" width="26" height="26" rx="1"/><rect x="${x+5}" y="${y+5}" width="16" height="16" fill="white"/><rect x="${x+9}" y="${y+9}" width="8" height="8"/>`).join('')}${Array.from({length:100},(_,i)=>{const x=i%10*8+10,y=Math.floor(i/10)*8+10;return ((x>38||y>38)&&(x<62||y>38)&&(x>38||y<62)&&(i*11+Math.floor(i/10)*3)%7<3)?`<rect x="${x}" y="${y}" width="6" height="6"/>`:''}).join('')}</g></svg>`;
-const diagram = `<div class="visual" aria-label="Illustration of the planned optical verification process, not a functional QR code"><div class="visual-top"><span><i></i> PRIVATE VERIFICATION</span><span>01 / CONCEPT</span></div><div class="diagram"><div class="laptop"><div class="screen"><div class="screen-head">${brand}<span class="pill">Work</span></div><div class="screen-content"><small>DEVICE SECURITY</small><strong>Verify your device.</strong><div class="qr">${qr}</div><small>Scan with your phone</small></div></div><div class="base"></div></div><div class="beam" aria-hidden="true"><span></span><b>↔</b><span></span></div><div class="phone"><div class="notch"></div><div class="phone-head">${mark}<small>PERSONAL</small></div><strong>Private check</strong><div class="password">••••••••</div><div class="password">••••••••••</div><div class="phone-result"><b>✓</b> No overlap</div><small>Illustration only</small></div></div><div class="visual-bottom"><div><span class="tiny-dot"></span> No raw passwords exchanged</div><div>Optical transport <b>↗</b></div></div></div>`;
-const steps = cards([['01 / SCAN','Start a private session','A corporate device displays a QR code. The personal device joins the verification session.'],['02 / COMPARE','Keep secrets local','The intended protocol exchanges cryptographic messages optically, not raw credentials.'],['03 / VERIFY','Share only the result','A reported result covers submitted inputs. Conflicts prompt a corporate password change.']]);
+import { home } from './views/home.mjs';
+import {
+  brand, button, detailsList, links, mark, notice, pageIntro,
+  repository, resourceLinks, section,
+} from './views/components.mjs';
+import { opticalDiagram, verificationSteps } from './views/graphics.mjs';
+
+export { brand, links, mark };
+
+const sourceLinks = resourceLinks([
+  ['Source repository', repository],
+  ['Architecture and threat model', `${repository}/tree/main/docs`],
+  ['Discuss the design', `${repository}/issues`],
+]);
+
 export const pages = {
-'/':{title:'Two worlds. Zero overlap.',description:'Noverlap is building open-source, privacy-first endpoint credential isolation.',body:`<section class="wrap hero"><div>${eyebrow('Open-source endpoint security')}<h1>Two worlds.<br><em>Zero overlap.</em></h1><p class="lead">Your personal passwords should never unlock your corporate devices. Your corporate credentials should never expose your personal life.</p><div class="actions">${button('Try the demo','/demo/')}${button('See how it works','/how-it-works/',true)}</div><p class="fine">In development · Synthetic demo planned · Apache 2.0</p></div>${diagram}</section><div class="wrap signal"><span>PUBLIC CODE</span><span>PRIVATE CREDENTIALS</span><span>OFFLINE BY DESIGN</span><span>$1 / DEVICE / YEAR</span></div>${section('The problem','One password. Two attack surfaces.',`<p class="section-lead">A reused credential connects two security domains that neither side fully controls. Noverlap is designed to break that connection.</p><div class="split"><article><span class="label">FOR PEOPLE</span><h3>Your privacy is yours.</h3><p>Keep personal password families out of the corporate security boundary, without giving your employer access to your personal accounts.</p></article><article><span class="label">FOR ORGANIZATIONS</span><h3>Your perimeter is yours.</h3><p>Reduce the exposure created when personal password families also protect corporate endpoints.</p></article></div>`)}${section('The experience','A private check in three steps.',steps)}${section('Trust, but verify.','Nothing to hide. Nothing to harvest.',`<p class="section-lead">Our goal is a completely open implementation, independently reviewed cryptography and no persistent credential storage. Inspect the design, challenge the assumptions, and contribute.</p><div class="actions">${button('Explore security','/security/')}${button('Read the research plan','/research/',true)}</div>`)}${cta}`},
-'/how-it-works/':{title:'How it works',description:'The proposed private optical verification workflow.',body:intro('The protocol','Privacy should be built in.','Two devices. One private comparison. No raw password exchange.')+section('The intended workflow','Scan. Compare. Verify.',steps)+section('Choose your experience','One protocol. Multiple interfaces.',cards([['01','Browser','No installation. Initial assets must load; browser integrity needs independent validation.'],['02','Native apps','Planned iOS and Android clients with a shared comparison core.'],['03','App Clip','A planned lightweight native iPhone experience.']]))+section('Important distinction','What a result actually means.',`<p class="section-lead">Browser mode relies on good-faith submission of both inputs. A future native endpoint client may validate the current OS credential. Neither mode can prove that undisclosed personal passwords are unique.</p>${button('Explore the demo','/demo/')}`)+cta},
-'/security/':{title:'Security & trust',description:'Open source, threat model, and privacy commitments.',body:intro('Trust, but verify.','Public code.<br>Private credentials.','Noverlap is being designed so its security claims can be scrutinized, not merely trusted.')+section('Design commitments','The boundaries matter.',cards([['01','No raw credential exchange','The proposed optical protocol must not transmit raw passwords or reusable password verifiers.'],['02','No persistent credential storage','Sensitive input should be ephemeral. Disposal and browser integrity require validation.'],['03','Open to scrutiny','Applications, protocol and management tooling are intended to remain open source.']]))+section('Open questions','Security is not a marketing claim.',`<div class="notice"><strong>Pre-alpha — do not enter real credentials.</strong><p>No independently audited comparison protocol exists yet. QR is transport, not cryptographic protection. Browser delivery, guessing resistance, malicious peers and similarity detection remain open engineering questions.</p></div><div class="resource-list"><a href="https://github.com/noverlap/noverlap">Source repository <span>↗</span></a><a href="https://github.com/noverlap/noverlap/tree/main/docs">Architecture & threat model <span>↗</span></a><a href="https://github.com/noverlap/noverlap/issues">Discuss the design <span>↗</span></a></div>`)+cta},
-'/research/':{title:'Research',description:'Planned study of personal-to-corporate credential reuse.',body:intro('Research / planned study','Evidence before claims.','We intend to measure how often personal password families cross corporate security boundaries, and whether private verification reduces that overlap.')+`<section class="wrap section"><div class="study"><div>${eyebrow('Study status')}<h2>Personal-to-corporate credential reuse</h2><p>A proposed multi-organization study of prevalence, participation, remediation and persistence.</p><span class="status">Study not yet conducted</span></div><aside><small>RESULTS</small><strong>Pending</strong><p>No published data or peer-reviewed findings yet.</p></aside></div></section>`+section('Methodology','Four questions to answer.',cards([['01','Baseline','Measure self-reported reuse and detected overlap among consenting participants.'],['02','Participation','Measure completion and refusal rates without collecting credentials.'],['03','Remediation','Compare observed conflicts before and after remediation, using a control group where feasible.'],['04','Persistence','Follow up on residual overlap and report uncertainty, attrition and selection bias.']]))+section('Research integrity','Measure the outcome, not just the check.',`<p class="section-lead">A passed comparison is not proof that all personal passwords were submitted. Research will distinguish self-reported prevalence, detected conflicts, participation and remediation. Aggregate results, methods and limitations will be published only after the study is conducted.</p>${button('Research documentation','https://github.com/noverlap/noverlap/tree/main/research',true)}`)+cta},
-'/enterprise/':{title:'Enterprise',description:'Planned self-service rollout and compliance management.',body:intro('For organizations','A security control.<br>Not another sales cycle.','Configure a rollout, distribute it through the systems you already use, and see verification status — all from one proposed management portal.')+section('Deployment','Designed for the fleet you have.',cards([['01','Managed endpoints','Planned generic signed packages and configuration for MDM deployment, with Jamf and Intune among initial targets.'],['02','Browser enrollment','Planned enrollment links for organizations without MDM; results are self-attested.'],['03','Compliance','Planned device inventory, policies, reminders and minimal status reporting.']]))+section('Management','Only what IT needs to know.',`<div class="dashboard"><div class="dash-top"><strong>Fleet verification</strong><span class="status">Illustrative dashboard</span></div><div class="dash-grid"><div><small>Enrolled devices</small><strong>500</strong></div><div><small>Completed checks</small><strong>475</strong></div><div><small>Pending</small><strong>25</strong></div></div><div class="bar"><span></span></div><p class="fine">Example data only. Completion is not proof of undisclosed password uniqueness.</p></div>`)+section('Simple pricing','One dollar. One device. One year.',`<p class="section-lead">Universal proposed pricing for the official managed service. Open-source self-hosting remains an option.</p>${button('Explore pricing','/pricing/')}`)+cta},
-'/pricing/':{title:'Pricing',description:'One proposed price for the managed Noverlap service.',body:intro('Simple by design','One product. One price.','The proposed official managed service is $1 per protected device per year. No special tiers.')+`<section class="wrap section price-layout"><article class="card price"><span class="label">MANAGED SERVICE / PLANNED</span><div class="amount">$1<span>/ device / year</span></div><p>Self-service rollout, enrollment, policy, metrics and compliance.</p><ul><li>Open-source applications and management tooling</li><li>Multiple deployment methods</li><li>Central verification status and reporting</li></ul>${button('Explore enterprise','/enterprise/')}<p class="fine">Not yet available for purchase.</p></article><article class="card price"><span class="label">SELF-HOSTED</span><div class="amount">$0<span> / license fee</span></div><p>Use the open-source software under Apache 2.0 when available. Operate your own infrastructure and support.</p>${button('View source','https://github.com/noverlap/noverlap',true)}</article></section>`+cta},
-'/demo/':{title:'Browser demo',description:'Synthetic-only preview of the future browser alpha.',body:intro('Browser alpha / preview','Try Noverlap.<br>No app needed.','The first alpha will compare synthetic credentials between two browsers through optical communication. The interactive protocol is not implemented yet.')+`<section class="wrap section demo-grid">${diagram}<article class="card"><span class="label">DEMO STATUS</span><h2>First look</h2><p>This visual walkthrough is an illustration, not a working cryptographic comparison. No camera or credential input is requested.</p><div class="notice"><strong>Never enter real passwords.</strong><p>Development builds and public demos will use synthetic test inputs only.</p></div><p>Follow the repository for the browser alpha.</p>${button('Follow development','https://github.com/noverlap/noverlap',true)}</article></section>`+section('Next milestone','A real two-device alpha.',steps)},
-'/login/':{title:'Enterprise login',description:'Enterprise authentication is planned.',body:intro('Enterprise portal / planned','Welcome to Noverlap.','Organization authentication and enrollment are not available yet.')+`<section class="wrap section narrow"><article class="card"><h2>Coming in a later release.</h2><p>No account is needed for the public preview. This page does not collect email addresses, passwords or payments.</p><div class="actions">${button('Explore the demo','/demo/')}${button('Enterprise overview','/enterprise/',true)}</div></article></section>`},
-'/signup/':{title:'Get started',description:'Organization signup is planned.',body:intro('Get started / planned','Ready to separate your worlds?','Self-service organization enrollment is planned. No account or payment information is collected today.')+`<section class="wrap section narrow"><article class="card"><h2>Explore Noverlap today.</h2><p>Read the proposed deployment model and follow development on GitHub.</p><div class="actions">${button('Enterprise overview','/enterprise/')}${button('View source','https://github.com/noverlap/noverlap',true)}</div></article></section>`}
+  '/': home,
+
+  '/how-it-works/': {
+    title: 'How it works',
+    description: 'The planned private optical verification protocol.',
+    body: pageIntro('How Noverlap works', 'Two devices compare passwords without exchanging the passwords themselves or establishing a network connection.')
+      + `<section class="wrap section optical-section">${opticalDiagram()}${verificationSteps()}</section>`
+      + section('The optical protocol', detailsList([
+        ['Optical transport', 'QR codes carry cryptographic messages between screens and cameras. No network connection between devices is intended during the comparison.'],
+        ['Private comparison', 'The proposed protocol must prevent either device from learning raw passwords or reusable password verifiers. QR codes alone do not provide this guarantee.'],
+        ['Minimal result', 'Only a limited verification outcome should be reported to the enterprise service. Password inputs should not be retained.'],
+      ]))
+      + section('What a verification can prove', '<p>Browser mode depends on good-faith submission. It cannot prove that the corporate input is the actual OS login or that all personal passwords were disclosed. Native verification and similarity detection require further engineering and review.</p>')
+      + section('Try the browser preview', button('Open demo', '/demo/')),
+  },
+
+  '/security/': {
+    title: 'Trust center',
+    description: 'Security requirements, disclosure and frequently asked questions.',
+    body: pageIntro('Trust center', 'Noverlap is designed to protect both sides of the password boundary. Do not take that on faith; inspect the code.')
+      + `<section class="wrap section">${notice('Development preview. Do not enter real passwords.', 'The production cryptographic protocol, credential handling and device verification have not yet been independently validated. This website does not collect credentials.')}${sourceLinks}</section>`
+      + section('Security FAQs', `<div class="faq">
+        ${[
+          ['Can my employer see my personal passwords?', 'The design requires personal passwords to stay on the personal device. The planned enterprise service receives limited verification status, not passwords.'],
+          ['Does Noverlap store passwords?', 'The protocol must use ephemeral input without persistent password storage. Secure disposal and client integrity are still to be validated.'],
+          ['Does it connect my phone to my work device?', 'The planned comparison uses optical QR messages, not a network connection between devices. A browser may need an initial download; enterprise reporting is separate.'],
+          ['Can it prove I submitted every password?', 'No. The browser workflow relies on good-faith submission and only compares the values provided.'],
+          ['Is the code open source?', 'Yes. The project is Apache 2.0 licensed. The protocol and management implementation are under development and will be available for public review.'],
+          ['Has the cryptography been audited?', 'No independent audit of the production protocol has been completed yet.'],
+        ].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
+      </div>`),
+  },
+
+  '/research/': {
+    title: 'Research',
+    description: 'Proposed research into password overlap and remediation.',
+    body: pageIntro('Personal–corporate password overlap', 'We intend to measure the proportion of corporate device logins that duplicate or derive from personal passwords, and how that changes after Noverlap verification.')
+      + `<section class="wrap study-summary">
+        <article><h2>Baseline</h2><strong>Pending</strong><p>No published or peer-reviewed findings yet.</p></article>
+        <article><h2>Target</h2><strong class="green">&lt;1%</strong><p>Personal–corporate overlap percentage (PCOP). An unvalidated research target.</p></article>
+      </section>`
+      + section('Study design', detailsList([
+        ['Baseline prevalence', 'Measure self-reported reuse and detected overlap among consenting participants.'],
+        ['Participation', 'Measure completion and refusal rates without collecting credentials.'],
+        ['Remediation', 'Compare detected overlap before and after remediation, with a control group where feasible.'],
+        ['Persistence', 'Measure follow-up outcomes and report uncertainty, attrition and selection bias.'],
+      ]))
+      + section('Research integrity', '<p>A passed comparison is not proof that all personal passwords were submitted. We will publish methods, aggregate findings and limitations when the research is conducted.</p>'),
+  },
+
+  '/enterprise/': {
+    title: 'Enterprise',
+    description: 'Proposed self-service enterprise rollout and management.',
+    body: pageIntro('Deploy Noverlap across your fleet', 'A planned self-service rollout for corporate devices, from enrollment through verification and compliance.')
+      + section('Deployment', detailsList([
+        ['MDM', 'Planned signed packages and managed configuration for major MDM platforms, including Jamf and Intune as initial targets.'],
+        ['SSO', 'Planned organization authentication and identity-provider integrations.'],
+        ['Browser enrollment', 'Planned enrollment links for organizations without MDM. Browser results rely on self-attestation.'],
+      ]))
+      + section('Management', detailsList([
+        ['Policy enforcement', 'Verification requirements, reminders and remediation policies.'],
+        ['Device inventory', 'Enrollment and verification status by device.'],
+        ['Compliance and reporting', 'Dashboards and reports with limited outcome data; never personal passwords.'],
+      ]))
+      + section('Pricing', '<p>Planned managed service: $1 per device, per year. 30-day free trial. Cancel anytime.</p>' + button('View pricing', '/pricing/')),
+  },
+
+  '/pricing/': {
+    title: 'Pricing',
+    description: 'Planned managed-service pricing.',
+    body: pageIntro('One price.', 'The planned managed service includes rollout, policy enforcement, dashboards and compliance reporting.')
+      + `<section class="wrap section pricing-detail">
+        <div class="price-amount"><strong>$1</strong><span>per device, per year</span></div>
+        <p>30-day free trial. Cancel anytime.</p>
+        <p class="minor">Not available for purchase yet.</p>
+        ${button('Enterprise overview', '/enterprise/')}
+        <hr>
+        <h2>Self-hosting</h2>
+        <p>The source is Apache 2.0 licensed. Run it on your own infrastructure as components become available.</p>
+        <a class="text-link" href="${repository}">View open-source code</a>
+      </section>`,
+  },
+
+  '/demo/': {
+    title: 'Browser demo',
+    description: 'Illustrated preview of the future synthetic-only browser alpha.',
+    body: pageIntro('Try Noverlap in your browser', 'No download needed. The first browser alpha will use synthetic test passwords only.')
+      + `<section class="wrap section">${notice('Illustrated preview only', 'The interactive comparison is not implemented. Do not enter real passwords; this page has no credential inputs or camera access.')}${opticalDiagram()}${verificationSteps()}</section>`
+      + section('Follow development', button('View source', repository)),
+  },
+
+  '/login/': {
+    title: 'Enterprise login',
+    description: 'Enterprise authentication is planned.',
+    body: pageIntro('Log in to Noverlap', 'Enterprise accounts and authentication are not available yet.')
+      + section('Explore the preview', '<p>No account or credentials are required.</p>' + button('Open demo', '/demo/')),
+  },
+
+  '/signup/': {
+    title: 'Get started',
+    description: 'Organization enrollment is planned.',
+    body: pageIntro('Get started with Noverlap', 'Self-service enterprise enrollment and the 30-day trial are planned. No account or payment details are collected today.')
+      + section('Learn about enterprise rollout', button('Enterprise overview', '/enterprise/')),
+  },
 };

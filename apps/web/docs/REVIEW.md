@@ -14,3 +14,9 @@ Scope: static marketing site; not a security audit or protocol implementation.
 - HTTP: restrictive CSP, no framing, no POST, local-only default Compose binding, non-root read-only runtime. A real production service still needs TLS and operational hardening.
 - Accessibility: semantic headings, keyboard focus, reduced-motion rules, mobile menu and responsive layout checked. Formal WCAG audit and screen-reader testing remain outstanding.
 - Supply chain: zero npm dependencies; container base and CI action versions are not yet pinned by digest/commit. Pin and verify before production.
+
+## Homepage redesign follow-up
+- Replaced the original sales-led landing page with a direct security-utility mission, geometric overlap comparison, concise privacy requirements, pricing and rollout details, and an optical laptop/phone diagram.
+- Evidence remains explicitly unvalidated: PCOP baseline pending, <1% target only. Trial, deployment support and verification timing are proposed, not available service claims.
+- Founder video placeholder is intentionally non-interactive until a real recording exists.
+- Added regression coverage for the homepage mission, privacy and research qualifiers, pricing, and required navigation.
